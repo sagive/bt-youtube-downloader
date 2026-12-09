@@ -15,9 +15,7 @@
 
 <br/>
 
-**A modern, fast, and feature-rich desktop YouTube video and audio downloader built with Python, CustomTkinter, and `yt-dlp`.**
-
-*An open-source project for educational purposes.*
+**A modern, fast, and feature-rich desktop YouTube video and audio downloader built with Python, CustomTkinter, and `yt-dlp`.** *An open-source project for educational purposes.*
 
 </div>
 
