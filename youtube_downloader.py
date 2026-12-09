@@ -92,7 +92,7 @@ class TwitterCompatibilityPP(FFmpegPostProcessor):
 
 
 # Application Version
-APP_VERSION = "v1.0.7"
+APP_VERSION = "v1.0.8"
 
 # Set appearance mode and color theme
 ctk.set_appearance_mode("Dark")
@@ -170,6 +170,15 @@ TRANSLATIONS = {
         "style_label": "UI Corner Style:",
         "style_rounded": "Rounded (Modern)",
         "style_square": "Square / Sharp (Flat)",
+        "cookies_label": "YouTube Cookies (Bot Check):",
+        "cookies_none": "None (Default)",
+        "cookies_firefox": "Browser: Firefox",
+        "cookies_chrome": "Browser: Chrome (close Chrome)",
+        "cookies_edge": "Browser: Edge",
+        "cookies_file": "cookies.txt File",
+        "cookies_browse": "Browse...",
+        "bot_check_title": "YouTube Bot Check",
+        "bot_check_msg": "YouTube requested sign-in to confirm you're not a bot.\n\nFix: Open Settings (⚙) -> YouTube Cookies, and select Firefox or load a cookies.txt file exported from your browser.",
     },
     "he": {
         "app_title": "YouTube Downloader",
@@ -239,6 +248,15 @@ TRANSLATIONS = {
         "style_label": "סגנון פינות / עיצוב:",
         "style_rounded": "מעוגל (מודרני)",
         "style_square": "מרובע / חד (ללא עיגול)",
+        "cookies_label": "עוגיות יוטיוב (נגד חסימת בוט):",
+        "cookies_none": "ללא (ברירת מחדל)",
+        "cookies_firefox": "דפדפן: Firefox",
+        "cookies_chrome": "דפדפן: Chrome (לסגור דפדפן)",
+        "cookies_edge": "דפדפן: Edge",
+        "cookies_file": "קובץ cookies.txt",
+        "cookies_browse": "בחר קובץ...",
+        "bot_check_title": "אימות בוט של יוטיוב",
+        "bot_check_msg": "יוטיוב דורש אימות ('Sign in to confirm you're not a bot').\n\nלפתרון: פתח הגדרות (⚙) -> עוגיות יוטיוב, ובחר בדפדפן Firefox או טען קובץ cookies.txt.",
     },
     "hi": {
         "app_title": "YouTube Downloader",
@@ -308,6 +326,15 @@ TRANSLATIONS = {
         "style_label": "यूआई शैली:",
         "style_rounded": "गोल (आधुनिक)",
         "style_square": "चौकोर / सपाट",
+        "cookies_label": "YouTube कुकीज़ (बॉट जांच):",
+        "cookies_none": "कोई नहीं (डिफ़ॉल्ट)",
+        "cookies_firefox": "ब्राउज़र: Firefox",
+        "cookies_chrome": "ब्राउज़र: Chrome (Chrome बंद करें)",
+        "cookies_edge": "ब्राउज़र: Edge",
+        "cookies_file": "cookies.txt फ़ाइल",
+        "cookies_browse": "ब्राउज़ करें...",
+        "bot_check_title": "YouTube बॉट जांच",
+        "bot_check_msg": "YouTube ने बॉट सत्यापन का अनुरोध किया है।\n\nसमाधान: Settings (⚙) -> YouTube कुकीज़ में जाकर Firefox चुनें या cookies.txt फ़ाइल लोड करें।",
     },
     "th": {
         "app_title": "YouTube Downloader",
@@ -377,6 +404,15 @@ TRANSLATIONS = {
         "style_label": "รูปแบบมุม UI:",
         "style_rounded": "โค้งมน (ทันสมัย)",
         "style_square": "สี่เหลี่ยม / คม (แบน)",
+        "cookies_label": "คุกกี้ YouTube (แก้ตรวจจับบอท):",
+        "cookies_none": "ไม่มี (ค่าเริ่มต้น)",
+        "cookies_firefox": "เบราว์เซอร์: Firefox",
+        "cookies_chrome": "เบราว์เซอร์: Chrome (ปิด Chrome ก่อน)",
+        "cookies_edge": "เบราว์เซอร์: Edge",
+        "cookies_file": "ไฟล์ cookies.txt",
+        "cookies_browse": "เลือกไฟล์...",
+        "bot_check_title": "YouTube ตรวจสอบบอท",
+        "bot_check_msg": "YouTube ขอให้ยืนยันตัวตน (Not a bot)\n\nวิธีแก้: เปิด Settings (⚙) -> คุกกี้ YouTube แล้วเลือก Firefox หรือโหลดไฟล์ cookies.txt",
     },
 }
 
@@ -390,6 +426,8 @@ class YouTubeDownloaderApp(ctk.CTk):
         self.ui_style = loaded_settings.get("ui_style", "rounded")
         self.current_theme = loaded_settings.get("theme", "Dark")
         self.current_lang = loaded_settings.get("lang", "en")
+        self.cookies_mode = loaded_settings.get("cookies_mode", "none")
+        self.cookies_file = loaded_settings.get("cookies_file", "")
         ctk.set_appearance_mode(self.current_theme)
 
         # Window Setup
@@ -409,8 +447,7 @@ class YouTubeDownloaderApp(ctk.CTk):
         except Exception:
             pass
 
-        # Application State (Default: English)
-        self.current_lang = "en"
+        # Application State (Default from settings)
         self.download_path = ctk.StringVar(value=os.path.expanduser("~/Downloads"))
         self.url_var = ctk.StringVar()
         self.format_mode = ctk.StringVar(value="Video")
@@ -501,7 +538,13 @@ class YouTubeDownloaderApp(ctk.CTk):
                     return json.load(f)
         except Exception:
             pass
-        return {"ui_style": "rounded", "theme": "Dark", "lang": "en"}
+        return {
+            "ui_style": "rounded",
+            "theme": "Dark",
+            "lang": "en",
+            "cookies_mode": "none",
+            "cookies_file": "",
+        }
 
     def _save_settings(self):
         settings_file = os.path.join(self._get_app_dir(), "settings.json")
@@ -510,11 +553,37 @@ class YouTubeDownloaderApp(ctk.CTk):
                 "ui_style": getattr(self, "ui_style", "rounded"),
                 "theme": getattr(self, "current_theme", "Dark"),
                 "lang": getattr(self, "current_lang", "en"),
+                "cookies_mode": getattr(self, "cookies_mode", "none"),
+                "cookies_file": getattr(self, "cookies_file", ""),
             }
             with open(settings_file, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception:
             pass
+
+    def _apply_ytdlp_auth_and_runtime_opts(self, ydl_opts):
+        """Apply JS runtime (if available) and user-configured YouTube cookies to yt-dlp options."""
+        if shutil.which("node"):
+            ydl_opts["js_runtimes"] = {"node": {}}
+
+        mode = getattr(self, "cookies_mode", "none")
+        cookie_path = getattr(self, "cookies_file", "")
+        if mode == "file" and cookie_path and os.path.exists(cookie_path):
+            ydl_opts["cookiefile"] = cookie_path
+        elif mode in ("firefox", "chrome", "edge"):
+            ydl_opts["cookiesfrombrowser"] = (mode,)
+
+    @staticmethod
+    def _is_bot_check_error(err_msg):
+        lower = (err_msg or "").lower()
+        return any(kw in lower for kw in [
+            "not a bot",
+            "confirm you",
+            "sign in to confirm",
+            "cookies-from-browser",
+            "could not copy chrome cookie database",
+            "failed to decrypt with dpapi",
+        ])
 
     def _set_ui_style(self, style_mode):
         self.ui_style = style_mode
@@ -1201,6 +1270,7 @@ class YouTubeDownloaderApp(ctk.CTk):
                     "quiet": True,
                     "no_warnings": True,
                 }
+                self._apply_ytdlp_auth_and_runtime_opts(ydl_opts)
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
                     if "entries" in info:
@@ -1307,8 +1377,12 @@ class YouTubeDownloaderApp(ctk.CTk):
 
     def _on_fetch_error(self, err_msg):
         self.load_btn.configure(state="normal")
-        self.video_title_lbl.configure(text=f"{self.t('status_error')}: URL unavailable")
         self._set_status_badge(self.t("status_error"), fg="#C62828", bg=("#FFEBEE", "#4A1212"))
+        if self._is_bot_check_error(err_msg):
+            self.video_title_lbl.configure(text=f"{self.t('bot_check_title')}: Open Settings (⚙) -> Cookies")
+            messagebox.showwarning(self.t("bot_check_title"), f"{self.t('bot_check_msg')}\n\n({err_msg[:220]})")
+        else:
+            self.video_title_lbl.configure(text=f"{self.t('status_error')}: URL unavailable")
 
     def _set_status_badge(self, text, fg, bg):
         self.status_badge.configure(text=text, text_color=fg, fg_color=bg)
@@ -1430,6 +1504,7 @@ class YouTubeDownloaderApp(ctk.CTk):
             "no_warnings": True,
             "noplaylist": not self.playlist_enabled.get(),
         }
+        self._apply_ytdlp_auth_and_runtime_opts(ydl_opts)
 
         if fmt_selection == self.t("audio"):
             if self.ffmpeg_available:
@@ -1642,7 +1717,10 @@ class YouTubeDownloaderApp(ctk.CTk):
         self._reset_download_state()
         self._set_status_badge(self.t("status_error"), fg="#C62828", bg=("#FFEBEE", "#4A1212"))
         self.progress_lbl.configure(text=f"❌ {self.t('status_error')}")
-        messagebox.showerror(self.t("app_title"), f"Error downloading:\n{err}")
+        if self._is_bot_check_error(err):
+            messagebox.showerror(self.t("bot_check_title"), f"{self.t('bot_check_msg')}\n\nDetails:\n{err}")
+        else:
+            messagebox.showerror(self.t("app_title"), f"Error downloading:\n{err}")
 
     def _reset_download_state(self):
         self.is_downloading = False
@@ -1728,7 +1806,7 @@ class YouTubeDownloaderApp(ctk.CTk):
     def _open_settings_dialog(self):
         dlg = ctk.CTkToplevel(self)
         dlg.title(f"{self.t('settings_title')} - {APP_VERSION}")
-        dlg.geometry("380x430")
+        dlg.geometry("390x540")
         dlg.resizable(False, False)
         dlg.transient(self)
         dlg.grab_set()
@@ -1804,7 +1882,70 @@ class YouTubeDownloaderApp(ctk.CTk):
         )
         curr_style = getattr(self, "ui_style", "rounded")
         style_menu.set(style_display_map.get(curr_style, self.t("style_rounded")))
-        style_menu.pack(padx=25, pady=(0, 18))
+        style_menu.pack(padx=25, pady=(0, 14))
+
+        # 4. YouTube Cookies (Bot Check Fix)
+        cookies_lbl = ctk.CTkLabel(dlg, text=self.t("cookies_label"), font=("Segoe UI", 12, "bold"))
+        cookies_lbl.pack(anchor="w", padx=25, pady=(4, 2))
+
+        cookies_display_map = {
+            "none": self.t("cookies_none"),
+            "firefox": self.t("cookies_firefox"),
+            "chrome": self.t("cookies_chrome"),
+            "edge": self.t("cookies_edge"),
+            "file": self.t("cookies_file"),
+        }
+        cookies_reverse_map = {v: k for k, v in cookies_display_map.items()}
+
+        cookie_file_row = ctk.CTkFrame(dlg, fg_color="transparent")
+        cookie_file_lbl = ctk.CTkLabel(
+            cookie_file_row,
+            text=os.path.basename(self.cookies_file) if self.cookies_file else "No file selected",
+            font=("Segoe UI", 10),
+            text_color=("#555555", "#AAAAAA"),
+            anchor="w",
+        )
+        cookie_file_lbl.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+        def _browse_cookies_file():
+            fpath = filedialog.askopenfilename(
+                parent=dlg,
+                title="Select cookies.txt",
+                filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
+            )
+            if fpath:
+                self.cookies_file = fpath
+                cookie_file_lbl.configure(text=os.path.basename(fpath))
+                self._save_settings()
+
+        cookie_browse_btn = ctk.CTkButton(
+            cookie_file_row,
+            text=self.t("cookies_browse"),
+            width=85,
+            height=26,
+            font=("Segoe UI", 10, "bold"),
+            command=_browse_cookies_file,
+        )
+        cookie_browse_btn.pack(side="right")
+
+        def _on_cookies_mode_change(choice):
+            mode_val = cookies_reverse_map.get(choice, "none")
+            self.cookies_mode = mode_val
+            self._save_settings()
+            if mode_val == "file":
+                cookie_file_row.pack(fill="x", padx=25, pady=(0, 10), before=close_btn)
+            else:
+                cookie_file_row.pack_forget()
+
+        cookies_menu = ctk.CTkOptionMenu(
+            dlg,
+            values=list(cookies_display_map.values()),
+            width=260,
+            command=_on_cookies_mode_change,
+        )
+        curr_cookies = getattr(self, "cookies_mode", "none")
+        cookies_menu.set(cookies_display_map.get(curr_cookies, self.t("cookies_none")))
+        cookies_menu.pack(padx=25, pady=(0, 8))
 
         close_btn = ctk.CTkButton(
             dlg,
@@ -1817,6 +1958,9 @@ class YouTubeDownloaderApp(ctk.CTk):
             command=dlg.destroy
         )
         close_btn.pack(pady=10)
+
+        if curr_cookies == "file":
+            cookie_file_row.pack(fill="x", padx=25, pady=(0, 10), before=close_btn)
 
     def _change_language(self, lang_code):
         self.current_lang = lang_code
