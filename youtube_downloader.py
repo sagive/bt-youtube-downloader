@@ -92,7 +92,7 @@ class TwitterCompatibilityPP(FFmpegPostProcessor):
 
 
 # Application Version
-APP_VERSION = "v1.0.8"
+APP_VERSION = "v1.0.9"
 
 # Set appearance mode and color theme
 ctk.set_appearance_mode("Dark")
@@ -566,7 +566,8 @@ class YouTubeDownloaderApp(ctk.CTk):
             pass
 
     def _apply_ytdlp_auth_and_runtime_opts(self, ydl_opts):
-        """Apply JS runtime (if available) and user-configured YouTube cookies to yt-dlp options."""
+        """Apply JS runtime (if available), EJS solver, and user-configured YouTube cookies to yt-dlp options."""
+        ydl_opts["remote_components"] = ["ejs:github"]
         if shutil.which("node"):
             ydl_opts["js_runtimes"] = {"node": {}}
 
