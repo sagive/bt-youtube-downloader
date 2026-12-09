@@ -177,6 +177,7 @@ TRANSLATIONS = {
         "cookies_edge": "Browser: Edge",
         "cookies_file": "cookies.txt File",
         "cookies_browse": "Browse...",
+        "cookies_guide_btn": "📖 How to export cookies? (GitHub Guide)",
         "bot_check_title": "YouTube Bot Check",
         "bot_check_msg": "YouTube requested sign-in to confirm you're not a bot.\n\nFix: Open Settings (⚙) -> YouTube Cookies, and select Firefox or load a cookies.txt file exported from your browser.",
     },
@@ -255,6 +256,7 @@ TRANSLATIONS = {
         "cookies_edge": "דפדפן: Edge",
         "cookies_file": "קובץ cookies.txt",
         "cookies_browse": "בחר קובץ...",
+        "cookies_guide_btn": "📖 איך מייצאים עוגיות? (מדריך ב-GitHub)",
         "bot_check_title": "אימות בוט של יוטיוב",
         "bot_check_msg": "יוטיוב דורש אימות ('Sign in to confirm you're not a bot').\n\nלפתרון: פתח הגדרות (⚙) -> עוגיות יוטיוב, ובחר בדפדפן Firefox או טען קובץ cookies.txt.",
     },
@@ -333,6 +335,7 @@ TRANSLATIONS = {
         "cookies_edge": "ब्राउज़र: Edge",
         "cookies_file": "cookies.txt फ़ाइल",
         "cookies_browse": "ब्राउज़ करें...",
+        "cookies_guide_btn": "📖 कुकीज़ कैसे निर्यात करें? (GitHub गाइड)",
         "bot_check_title": "YouTube बॉट जांच",
         "bot_check_msg": "YouTube ने बॉट सत्यापन का अनुरोध किया है।\n\nसमाधान: Settings (⚙) -> YouTube कुकीज़ में जाकर Firefox चुनें या cookies.txt फ़ाइल लोड करें।",
     },
@@ -411,6 +414,7 @@ TRANSLATIONS = {
         "cookies_edge": "เบราว์เซอร์: Edge",
         "cookies_file": "ไฟล์ cookies.txt",
         "cookies_browse": "เลือกไฟล์...",
+        "cookies_guide_btn": "📖 วิธีส่งออกคุกกี้? (คู่มือ GitHub)",
         "bot_check_title": "YouTube ตรวจสอบบอท",
         "bot_check_msg": "YouTube ขอให้ยืนยันตัวตน (Not a bot)\n\nวิธีแก้: เปิด Settings (⚙) -> คุกกี้ YouTube แล้วเลือก Firefox หรือโหลดไฟล์ cookies.txt",
     },
@@ -1806,7 +1810,7 @@ class YouTubeDownloaderApp(ctk.CTk):
     def _open_settings_dialog(self):
         dlg = ctk.CTkToplevel(self)
         dlg.title(f"{self.t('settings_title')} - {APP_VERSION}")
-        dlg.geometry("390x540")
+        dlg.geometry("390x575")
         dlg.resizable(False, False)
         dlg.transient(self)
         dlg.grab_set()
@@ -1933,7 +1937,7 @@ class YouTubeDownloaderApp(ctk.CTk):
             self.cookies_mode = mode_val
             self._save_settings()
             if mode_val == "file":
-                cookie_file_row.pack(fill="x", padx=25, pady=(0, 10), before=close_btn)
+                cookie_file_row.pack(fill="x", padx=25, pady=(0, 6), before=cookies_guide_btn)
             else:
                 cookie_file_row.pack_forget()
 
@@ -1945,7 +1949,19 @@ class YouTubeDownloaderApp(ctk.CTk):
         )
         curr_cookies = getattr(self, "cookies_mode", "none")
         cookies_menu.set(cookies_display_map.get(curr_cookies, self.t("cookies_none")))
-        cookies_menu.pack(padx=25, pady=(0, 8))
+        cookies_menu.pack(padx=25, pady=(0, 6))
+
+        cookies_guide_btn = ctk.CTkButton(
+            dlg,
+            text=self.t("cookies_guide_btn"),
+            height=24,
+            fg_color="transparent",
+            hover_color=("#E2E7F0", "#262A38"),
+            text_color=("#2563EB", "#60A5FA"),
+            font=("Segoe UI", 11, "underline"),
+            command=lambda: webbrowser.open("https://github.com/sagive/bt-youtube-downloader#youtube-cookies-guide"),
+        )
+        cookies_guide_btn.pack(padx=25, pady=(0, 8))
 
         close_btn = ctk.CTkButton(
             dlg,
@@ -1960,7 +1976,7 @@ class YouTubeDownloaderApp(ctk.CTk):
         close_btn.pack(pady=10)
 
         if curr_cookies == "file":
-            cookie_file_row.pack(fill="x", padx=25, pady=(0, 10), before=close_btn)
+            cookie_file_row.pack(fill="x", padx=25, pady=(0, 6), before=cookies_guide_btn)
 
     def _change_language(self, lang_code):
         self.current_lang = lang_code

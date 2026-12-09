@@ -124,6 +124,33 @@ The compiled standalone executable will be located in the `dist/` directory.
 
 ---
 
+<a id="youtube-cookies-guide"></a>
+## 🔐 Fixing "Sign in to confirm you're not a bot" (YouTube Cookies Guide)
+
+Sometimes YouTube flags requests with:  
+`Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.`
+
+> **Why not a built-in "Sign in with Google" button?**  
+> Google blocks embedded desktop WebView logins (`disallowed_useragent` / *"This browser or app may not be secure"*), and `yt-dlp` does not support direct username/password login. Using browser cookies is the official and secure way to authenticate.
+
+You can solve this in **2 ways** via **Settings (⚙) → YouTube Cookies**:
+
+### Option 1: Export `cookies.txt` (Recommended for Chrome / Edge / Brave)
+On Windows, Chrome and Edge lock their cookie database while running and use DPAPI encryption. Exporting a `cookies.txt` file once works reliably even while your browser stays open:
+1. Install an open-source cookie exporter extension in Chrome/Edge, such as **[Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookies-txt-locally/cclelndahbckbenkjhflpdbgdldlbecc)**.
+2. Go to **[youtube.com](https://www.youtube.com)** and make sure you are signed in.
+3. Click the extension icon → **Export** (Netscape format) and save the file as `cookies.txt` somewhere safe (e.g. `Documents\cookies.txt`).
+4. In **BT YouTube Downloader**, open **Settings (⚙)** → **YouTube Cookies** → choose **`cookies.txt File`** → click **Browse...** and select your `cookies.txt`.
+
+### Option 2: Use Firefox Directly (No Extension Needed)
+Firefox does not lock or DPAPI-encrypt its cookies on Windows:
+1. Open **Firefox** and sign in to **[youtube.com](https://www.youtube.com)**.
+2. In **BT YouTube Downloader**, open **Settings (⚙)** → **YouTube Cookies** → choose **`Browser: Firefox`**.
+
+> **Tip:** Keep your `cookies.txt` file private — it contains your active YouTube session. Never share or commit it to Git.
+
+---
+
 ## 📁 Project Structure
 
 ```
