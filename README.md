@@ -69,6 +69,19 @@
 
 ---
 
+## 📝 Changelog
+
+- **v1.0.9**: Enabled remote EJS JS challenge solver with Node.js runtime to resolve `Requested format is not available` errors.
+- **v1.0.8**: Added YouTube Cookies support (browser & `cookies.txt`) with an in-app guide link, upgraded `yt-dlp`, and improved bot-check error handling.
+- **v1.0.7**: Fixed Twitter/X codec compatibility by prioritizing H.264 streams and auto-re-encoding AV1/VP9 videos via `TwitterCompatibilityPP`.
+- **v1.0.6**: Added Square/Sharp UI corner style option, vibrant Dark/Light palettes, circular Settings button, and rounded ETA display.
+- **v1.0.5**: Fixed available video quality detection (1080p/4K) by removing restricted `player_client` extractor arguments.
+- **v1.0.4**: Added dedicated Subtitles tab with font size and margin options, and stripped duplicate streams in Hardsub mode.
+- **v1.0.2 – v1.0.3**: Added Hardsub subtitle burning, Shorts vertical resolution detection, and bundled `curl_cffi`.
+- **v1.0.0 – v1.0.1**: Initial public release with CustomTkinter UI, multi-language support, FFmpeg muxing, and download history.
+
+---
+
 ## 📋 System Requirements
 
 - **Operating System**: Windows 10/11, macOS 11+, or Linux
