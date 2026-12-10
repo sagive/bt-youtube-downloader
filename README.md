@@ -148,17 +148,25 @@ Sometimes YouTube flags requests with:
 
 You can solve this in **2 ways** via **Settings (⚙) → YouTube Cookies**:
 
-### Option 1: Export `cookies.txt` (Recommended for Chrome / Edge / Brave)
-On Windows, Chrome and Edge lock their cookie database while running and use DPAPI encryption. Exporting a `cookies.txt` file once works reliably even while your browser stays open:
-1. Install an open-source cookie exporter extension in Chrome/Edge, such as **[Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookies-txt-locally/cclelndahbckbenkjhflpdbgdldlbecc)**.
-2. Go to **[youtube.com](https://www.youtube.com)** and make sure you are signed in.
-3. Click the extension icon → **Export** (Netscape format) and save the file as `cookies.txt` somewhere safe (e.g. `Documents\cookies.txt`).
-4. In **BT YouTube Downloader**, open **Settings (⚙)** → **YouTube Cookies** → choose **`cookies.txt File`** → click **Browse...** and select your `cookies.txt`.
+> [!IMPORTANT]
+> **Why does an exported `cookies.txt` stop working after a day?**  
+> Google & YouTube rotate session security tokens (`__Secure-1PSIDTS` / `__Secure-3PSIDTS`) every few hours while you keep browsing in your main Chrome/Edge profile, which invalidates previously exported files.  
+> **To avoid re-exporting every day, use one of the two permanent methods below:**
+> 1. **Zero-Maintenance (Recommended) — Use Firefox:** Sign in to YouTube once in **Firefox** and select **`Browser: Firefox`** in Settings. Firefox does not lock or DPAPI-encrypt its cookies on Windows, so the app always reads fresh, live cookies automatically.
+> 2. **Long-Lasting `cookies.txt` — Export from Incognito:** Open a **Chrome Incognito** window (enable the extension in Incognito), sign in to **[youtube.com](https://www.youtube.com)**, export `cookies.txt`, and **immediately close the Incognito window** (do *not* click Sign Out). Because that session is no longer active in Chrome, its tokens will not rotate and the file stays valid long-term.
 
-### Option 2: Use Firefox Directly (No Extension Needed)
+### Option 1: Use Firefox Directly (Best & Zero Maintenance)
 Firefox does not lock or DPAPI-encrypt its cookies on Windows:
 1. Open **Firefox** and sign in to **[youtube.com](https://www.youtube.com)**.
 2. In **BT YouTube Downloader**, open **Settings (⚙)** → **YouTube Cookies** → choose **`Browser: Firefox`**.
+
+### Option 2: Export `cookies.txt` (For Chrome / Edge / Brave)
+On Windows, Chrome and Edge lock their cookie database while running and use DPAPI encryption. Exporting a `cookies.txt` file works reliably even while your browser stays open:
+1. Install an open-source cookie exporter extension in Chrome/Edge, such as **[Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookies-txt-locally/cclelndahbckbenkjhflpdbgdldlbecc)** *(tip: enable it in Incognito if you want a long-lasting export)*.
+2. Go to **[youtube.com](https://www.youtube.com)** (preferably in a fresh **Incognito** window) and make sure you are signed in.
+3. Click the extension icon while on `youtube.com` → **Export** (Netscape format) and save the file as `cookies.txt` somewhere safe (e.g. `Documents\cookies.txt`).
+4. If you exported from Incognito, **close the Incognito window immediately** without signing out.
+5. In **BT YouTube Downloader**, open **Settings (⚙)** → **YouTube Cookies** → choose **`cookies.txt File`** → click **Browse...** and select your `cookies.txt`.
 
 > **Tip:** Keep your `cookies.txt` file private — it contains your active YouTube session. Never share or commit it to Git.
 
